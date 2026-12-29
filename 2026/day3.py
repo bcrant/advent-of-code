@@ -1,7 +1,8 @@
+from itertools import combinations
 from pprint import pp
 
 
-IS_TEST = True
+IS_TEST = False
 YEAR, DAY = 2026, 3
 
 TREE="#"
@@ -24,15 +25,6 @@ def part1(items):
 
     Plan revisions:
     - We don't need to check every direction. Let's only check if a coord is a top left corner.
-
-    Test case 1. Five squares (four small and one large)       
-    #.#.#
-    .....
-    #.#.#
-    .....
-    #.#.#
-
-    I am running into an off-by-one error on squares adjacent to one another
 
     """
     pp(items)
@@ -62,8 +54,49 @@ def part1(items):
 
 
 def part2(items):
+    """God dammit. Check all possible rotations.
+    
+    Need to move the boundaries from is_equidistant_square to a common helper.
+    instead of calculating the distance between squares, just try everything that is within boundaries.
+    so if top right corner is down five rows and over five columns, there must exist five columns to the left
+    of the top left corner for the bottom left corner to be in bounds.
+    
+    I ai'd this after thinking through it briefly. a lot prettier than what I would have written.
+    """
     pp(items)
-    return
+
+    trees = {
+        (x, y)
+        for y, row in enumerate(items)
+        for x, val in enumerate(row)
+        if val == TREE
+    }
+
+    squares = set()
+
+    for a, b in combinations(trees, 2):
+        ax, ay = a
+        bx, by = b
+
+        dx = bx - ax
+        dy = by - ay
+
+        # Two possible 90-degree rotations
+        for sign in (-1, 1):
+            px = -dy * sign
+            py = dx * sign
+
+            c = (ax + px, ay + py)
+            d = (bx + px, by + py)
+
+            if c not in trees or d not in trees:
+                continue
+
+            # Canonicalize the square to deduplicate it
+            squares.add(tuple(sorted((a, b, c, d))))
+
+    return len(squares)
+
 
 
 def get_four_corner_coords(point: tuple[int, int], distance: int) -> list[tuple[int, int]]:
@@ -112,4 +145,4 @@ def read_input(year: int, day: int) -> list:
 if __name__ == "__main__":
     items = read_input(YEAR, DAY)
     print(f"part1 answer: {part1(items)}")
-    # print(f"part2 answer: {part2(items)}")
+    print(f"part2 answer: {part2(items)}")
